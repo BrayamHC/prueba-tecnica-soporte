@@ -1,0 +1,8 @@
+// Global styles. Add page/component-specific SCSS under this folder
+// following the atoms/molecules/organisms convention, e.g.
+// src/css/pages/_ticket-create.scss, and import it here if needed.
+
+.q-page {
+  max-width: 1024px;
+  margin: 0 auto;
+}

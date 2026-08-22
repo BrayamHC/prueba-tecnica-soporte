@@ -1,0 +1,21 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: prueba-tecnica-db
+    # default_authentication_plugin keeps compatibility with the legacy
+    # `mysql` npm client used in backend/ (it doesn't support MySQL 8's
+    # caching_sha2_password default).
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: example
+      MYSQL_DATABASE: prueba_tecnica
+    ports:
+      - '3307:3306'
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql:ro
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-uroot', '-pexample']
+      interval: 5s
+      timeout: 5s
+      retries: 10

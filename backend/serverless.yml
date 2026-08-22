@@ -1,0 +1,47 @@
+service: prueba-tecnica-backend
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs16.x
+  stage: dev
+  region: us-east-1
+  environment:
+    DB_HOST: ${env:DB_HOST, '127.0.0.1'}
+    DB_USER: ${env:DB_USER, 'root'}
+    DB_PWD: ${env:DB_PWD, 'example'}
+    DB_PORT: ${env:DB_PORT, '3307'}
+    DB_NAME: ${env:DB_NAME, 'prueba_tecnica'}
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+
+functions:
+  ticketHandler:
+    handler: src/handlers/ticketHandler.handler
+    events:
+      - http:
+          path: /tickets
+          method: post
+          cors: true
+      - http:
+          path: /tickets
+          method: get
+          cors: true
+      - http:
+          path: /tickets/{id}/assign
+          method: patch
+          cors: true
+
+  agentHandler:
+    handler: src/handlers/agentHandler.handler
+    events:
+      - http:
+          path: /agents
+          method: get
+          cors: true

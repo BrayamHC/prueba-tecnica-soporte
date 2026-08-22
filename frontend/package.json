@@ -1,0 +1,36 @@
+{
+  "name": "prueba-tecnica-frontend",
+  "version": "1.0.0",
+  "description": "Frontend skeleton for the ADS technical test (support ticket system)",
+  "scripts": {
+    "dev": "quasar dev",
+    "build": "quasar build",
+    "lint": "eslint --ext .js,.vue src"
+  },
+  "dependencies": {
+    "@quasar/extras": "^1.16.4",
+    "axios": "^0.27.2",
+    "core-js": "2.6.12",
+    "quasar": "^1.22.10",
+    "vue": "^2.6.14",
+    "vue-router": "^3.5.1"
+  },
+  "devDependencies": {
+    "@quasar/app": "^2.4.4",
+    "@quasar/babel-preset-app": "^1.2.0",
+    "autoprefixer": "^9.8.6",
+    "eslint": "^7.14.0",
+    "eslint-plugin-vue": "^7.0.0"
+  },
+  "browserslist": [
+    "last 4 Chrome versions",
+    "last 4 Firefox versions",
+    "last 4 Edge versions",
+    "last 4 Safari versions"
+  ],
+  "engines": {
+    "node": ">= 14.0.0",
+    "npm": ">= 6.13.4",
+    "yarn": ">= 1.21.1"
+  }
+}
