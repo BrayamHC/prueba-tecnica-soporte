@@ -1,5 +1,6 @@
 /* eslint-env node */
 const path = require('path');
+const env = require('dotenv').config().parsed || {};
 
 module.exports = function (ctx) {
   return {
@@ -12,7 +13,8 @@ module.exports = function (ctx) {
     build: {
       vueRouterMode: 'hash',
       env: {
-        VUE_APP_API_BASE_URL: process.env.VUE_APP_API_BASE_URL || 'http://localhost:3000/dev'
+        VUE_APP_API_BASE_URL: env.VUE_APP_API_BASE_URL,
+        VUE_APP_AUTH_TOKEN: env.VUE_APP_AUTH_TOKEN
       }
     },
 
