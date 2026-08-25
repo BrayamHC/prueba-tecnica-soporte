@@ -21,13 +21,19 @@ module.exports = function (ctx) {
       port: 8080
     },
 
-    framework: {
-      iconSet: 'material-icons',
-      config: {},
-      components: [],
-      directives: [],
-      plugins: ['Notify']
-    },
+framework: {
+  iconSet: 'material-icons',
+  config: {},
+  components: [
+    'QTable', 'QTd', 'QTh', 'QTr',
+    'QInput', 'QSelect', 'QBtn', 'QForm',
+    'QPage', 'QPageContainer', 'QLayout',
+    'QHeader', 'QToolbar', 'QToolbarTitle',
+    'QList', 'QItem', 'QItemSection', 'QItemLabel'
+  ],
+  directives: [],
+  plugins: ['Notify']
+},
 
     animations: [],
 
