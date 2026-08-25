@@ -1,4 +1,5 @@
 const TicketRepository = require('../repository/TicketRepository');
+const NotificationService = require('./NotificationService');
 const AppError = require('../exceptions/AppError');
 
 const VALID_PRIORITIES = ['low', 'medium', 'high'];
@@ -17,16 +18,35 @@ const VALID_PRIORITIES = ['low', 'medium', 'high'];
  * @param {{ title: string, description: string, priority?: string }} payload
  */
 const createTicket = async (payload) => {
-    throw new Error('TODO: implement createTicket');
+  const { title, description, priority, agentId } = payload || {};
+
+  if (!title || typeof title !== 'string' || title.trim().length === 0) {
+    throw AppError.badRequest('title is required');
+  }
+
+  if (priority !== undefined && !VALID_PRIORITIES.includes(priority)) {
+    throw AppError.badRequest('priority must be one of: low, medium, high');
+  }
+
+  const ticketId = await TicketRepository.createTicket({
+    title: title.trim(),
+    description: description || '',
+    priority: priority || 'medium',
+    agentId: agentId || null
+  });
+
+  const ticket = { ticket_id: ticketId, title, description, priority: priority || 'medium', status: 'open', agent_id: agentId || null };
+
+  await NotificationService.enqueueTicketCreated(ticket);
+
+  return ticket;
 };
 
 /**
  * TODO (enunciado 1.1): implement listTickets.
  * Delegates to TicketRepository.findTickets().
  */
-const listTickets = async () => {
-    throw new Error('TODO: implement listTickets');
-};
+const listTickets = async (filters = {}) => TicketRepository.findTickets(filters);
 
 module.exports = {
     createTicket,
