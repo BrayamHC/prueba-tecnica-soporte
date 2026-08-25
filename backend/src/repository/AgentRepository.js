@@ -8,4 +8,13 @@ const findAllAgents = () => {
     return executeQuery(query);
 };
 
-module.exports = { findAllAgents };
+const agentExists = async (agentId) => {
+    const rows = await executeQuery(
+        'SELECT agent_id FROM agents WHERE agent_id = ? AND is_active = 1 LIMIT 1',
+        [agentId]
+    );
+    return rows.length > 0;
+};
+
+
+module.exports = { findAllAgents, agentExists };
