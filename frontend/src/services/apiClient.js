@@ -12,7 +12,6 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     const token = process.env.VUE_APP_AUTH_TOKEN;
-    console.log('AUTH TOKEN:', process.env.VUE_APP_AUTH_TOKEN);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
