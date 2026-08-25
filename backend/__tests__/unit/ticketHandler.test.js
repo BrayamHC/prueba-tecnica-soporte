@@ -5,6 +5,7 @@ jest.mock('../../src/services/AssignmentService');
 
 const TicketService = require('../../src/services/TicketService');
 const AssignmentService = require('../../src/services/AssignmentService');
+const AUTH_HEADERS = { Authorization: 'Bearer test-token' };
 
 describe('ticketHandler', () => {
   beforeEach(() => {
@@ -19,6 +20,7 @@ describe('ticketHandler', () => {
     const event = {
       httpMethod: 'POST',
       resource: '/tickets',
+      headers: AUTH_HEADERS,
       body: JSON.stringify({ title: 'Test ticket', description: 'Test', priority: 'high' })
     };
 
@@ -34,6 +36,7 @@ describe('ticketHandler', () => {
     const event = {
       httpMethod: 'POST',
       resource: '/tickets',
+      headers: AUTH_HEADERS,
       body: JSON.stringify({ description: 'Test', priority: 'high' })
     };
 
@@ -47,7 +50,7 @@ describe('ticketHandler', () => {
   });
 
   it('lists all tickets', async () => {
-    const event = { httpMethod: 'GET', resource: '/tickets' };
+    const event = { httpMethod: 'GET', resource: '/tickets', headers: AUTH_HEADERS };
 
     TicketService.listTickets.mockResolvedValue([{ ticket_id: 1, title: 'Ticket 1' }]);
 
@@ -62,6 +65,7 @@ describe('ticketHandler', () => {
       httpMethod: 'PATCH',
       resource: '/tickets/{id}/assign',
       pathParameters: { id: '1' },
+      headers: AUTH_HEADERS,
       body: JSON.stringify({ agentId: 999 })
     };
 
@@ -79,6 +83,7 @@ describe('ticketHandler', () => {
       httpMethod: 'PATCH',
       resource: '/tickets/{id}/assign',
       pathParameters: { id: '1' },
+      headers: AUTH_HEADERS,
       body: JSON.stringify({ agentId: 2 })
     };
 
@@ -88,5 +93,42 @@ describe('ticketHandler', () => {
 
     expect(result.statusCode).toBe(200);
     expect(AssignmentService.reassignTicket).toHaveBeenCalledWith(1, 2);
+  });
+
+  //Agregamos test para validaciones agregadas
+  it('returns 404 when reassigning a non-existent ticket', async () => {
+    const event = {
+      httpMethod: 'PATCH',
+      resource: '/tickets/{id}/assign',
+      headers: AUTH_HEADERS,
+      pathParameters: { id: '999' },
+      body: JSON.stringify({ agentId: 2 })
+    };
+
+    const err = new Error('ticket does not exist');
+    err.statusCode = 404;
+    AssignmentService.reassignTicket.mockRejectedValue(err);
+
+    const result = await handler(event, {});
+
+    expect(result.statusCode).toBe(404);
+    expect(AssignmentService.reassignTicket).toHaveBeenCalledWith(999, 2);
+  });
+
+  it('returns 400 when creating a ticket with a non-existent agent', async () => {
+    const event = {
+      httpMethod: 'POST',
+      resource: '/tickets',
+      headers: AUTH_HEADERS,
+      body: JSON.stringify({ title: 'Test ticket', agentId: 999 })
+    };
+
+    const err = new Error('agent does not exist');
+    err.statusCode = 400;
+    TicketService.createTicket.mockRejectedValue(err);
+
+    const result = await handler(event, {});
+
+    expect(result.statusCode).toBe(400);
   });
 });
