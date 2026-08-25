@@ -2,6 +2,7 @@ const TicketService = require('../services/TicketService');
 const AssignmentService = require('../services/AssignmentService');
 const ResponseManager = require('../utils/ResponseManager');
 const Logger = require('../config/Logger');
+const { validateAuth } = require('../middleware/AuthMiddleware');
 
 /**
  * TODO (enunciado 1.1, 1.2): implement handler.
@@ -24,6 +25,12 @@ const Logger = require('../config/Logger');
 const handler = async (event, context) => {
   Logger.config(event, context);
   context.callbackWaitsForEmptyEventLoop = false;
+
+  try {
+    validateAuth(event);
+  } catch (err) {
+    return ResponseManager.failure(err);
+  }
 
   Logger.info('ticket_handler_invoked', { path: event.path, method: event.httpMethod });
 
