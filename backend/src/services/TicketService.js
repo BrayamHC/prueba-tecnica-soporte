@@ -1,6 +1,7 @@
 const TicketRepository = require('../repository/TicketRepository');
 const NotificationService = require('./NotificationService');
 const AppError = require('../exceptions/AppError');
+const AgentRepository = require('../repository/AgentRepository');
 
 const VALID_PRIORITIES = ['low', 'medium', 'high'];
 
@@ -28,6 +29,13 @@ const createTicket = async (payload) => {
     throw AppError.badRequest('priority must be one of: low, medium, high');
   }
 
+  if (agentId !== undefined && agentId !== null) {
+    const exists = await AgentRepository.agentExists(agentId);
+    if (!exists) {
+      throw AppError.badRequest('agent does not exist');
+    }
+  }
+
   const ticketId = await TicketRepository.createTicket({
     title: title.trim(),
     description: description || '',
@@ -49,6 +57,6 @@ const createTicket = async (payload) => {
 const listTickets = async (filters = {}) => TicketRepository.findTickets(filters);
 
 module.exports = {
-    createTicket,
-    listTickets
+  createTicket,
+  listTickets
 };

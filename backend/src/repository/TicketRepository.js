@@ -81,8 +81,18 @@ const reassignTicketTx = async (runner, ticketId, agentId) => {
     return result[0][0];
 };
 
+
+const ticketExists = async (ticketId) => {
+    const rows = await executeQuery(
+        'SELECT ticket_id FROM tickets WHERE ticket_id = ? LIMIT 1',
+        [ticketId]
+    );
+    return rows.length > 0;
+};
+
 module.exports = {
     createTicket,
     findTickets,
-    reassignTicketTx
+    reassignTicketTx,
+    ticketExists
 };

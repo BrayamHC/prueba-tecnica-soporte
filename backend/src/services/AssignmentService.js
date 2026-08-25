@@ -27,6 +27,12 @@ const AppError = require('../exceptions/AppError');
  * @param {number} agentId
  */
 const reassignTicket = async (ticketId, agentId) => {
+    const exists = await TicketRepository.ticketExists(ticketId);
+
+    if (!exists) {
+        throw AppError.notFound('ticket does not exist');
+    }
+
     let agentExists;
 
     try {
