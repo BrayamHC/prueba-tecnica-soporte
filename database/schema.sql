@@ -31,8 +31,6 @@ CREATE TABLE IF NOT EXISTS ticket_status_history (
     CONSTRAINT fk_history_agent FOREIGN KEY (agent_id) REFERENCES agents(agent_id)
 );
 
--- Indexes for the agents join (part 1.1) and for the optional filters you
--- can add to GET /tickets if you resolve the bonus filtering exercise (2.3)
 CREATE INDEX idx_tickets_status ON tickets(status);
 CREATE INDEX idx_tickets_priority ON tickets(priority);
 CREATE INDEX idx_tickets_agent ON tickets(agent_id);
@@ -40,12 +38,12 @@ CREATE INDEX idx_history_ticket ON ticket_status_history(ticket_id);
 
 DELIMITER //
 
--- Resolved example: reference for SQL style, parameter naming and error handling.
 DROP PROCEDURE IF EXISTS create_ticket //
 CREATE PROCEDURE create_ticket (
     IN p_title VARCHAR(160),
     IN p_description TEXT,
-    IN p_priority VARCHAR(10)
+    IN p_priority VARCHAR(10),
+    IN p_agent_id INT
 )
 BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -56,35 +54,49 @@ BEGIN
 
     START TRANSACTION;
 
-    INSERT INTO tickets (title, description, priority, status)
-    VALUES (p_title, p_description, p_priority, 'open');
+    INSERT INTO tickets (title, description, priority, status, agent_id)
+    VALUES (p_title, p_description, p_priority, 'open', p_agent_id);
 
-    INSERT INTO ticket_status_history (ticket_id, previous_status, new_status)
-    VALUES (LAST_INSERT_ID(), NULL, 'open');
+    INSERT INTO ticket_status_history (ticket_id, previous_status, new_status, agent_id)
+    VALUES (LAST_INSERT_ID(), NULL, 'open', p_agent_id);
 
     COMMIT;
 
     SELECT LAST_INSERT_ID() AS ticket_id;
 END //
 
--- TODO (part 3.1): implement reassign_ticket.
--- Requirements:
---   - Parameters: p_ticket_id INT, p_new_agent_id INT
---   - Update tickets.agent_id and tickets.updated_at
---   - Insert a row into ticket_status_history capturing previous/new status
---     (status itself does not change on reassignment, but you still need to
---     record the agent change — decide how you represent that and justify it
---     in ENTREGA.md)
---   - Wrap everything in a transaction with rollback on error, following the
---     same style as create_ticket above.
---
--- DROP PROCEDURE IF EXISTS reassign_ticket //
--- CREATE PROCEDURE reassign_ticket (
---     IN p_ticket_id INT,
---     IN p_new_agent_id INT
--- )
--- BEGIN
---     -- your implementation here
--- END //
+DROP PROCEDURE IF EXISTS reassign_ticket //
+CREATE PROCEDURE reassign_ticket (
+    IN p_ticket_id INT,
+    IN p_new_agent_id INT
+)
+BEGIN
+    DECLARE v_current_status VARCHAR(20);
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT status INTO v_current_status
+    FROM tickets
+    WHERE ticket_id = p_ticket_id
+    FOR UPDATE;
+
+    UPDATE tickets
+    SET agent_id = p_new_agent_id,
+        updated_at = CURRENT_TIMESTAMP
+    WHERE ticket_id = p_ticket_id;
+
+    INSERT INTO ticket_status_history (ticket_id, previous_status, new_status, agent_id)
+    VALUES (p_ticket_id, v_current_status, v_current_status, p_new_agent_id);
+
+    COMMIT;
+
+    SELECT p_ticket_id AS ticket_id, p_new_agent_id AS agent_id;
+END //
 
 DELIMITER ;
