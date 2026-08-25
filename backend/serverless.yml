@@ -19,6 +19,7 @@ provider:
 
 # Agregamos plugins para swagger
 plugins:
+  - serverless-dotenv-plugin
   - serverless-auto-swagger
   - serverless-offline
 
