@@ -1,6 +1,8 @@
 service: prueba-tecnica-backend
 
+
 frameworkVersion: '3'
+
 
 provider:
   name: aws
@@ -14,12 +16,24 @@ provider:
     DB_PORT: ${env:DB_PORT, '3307'}
     DB_NAME: ${env:DB_NAME, 'prueba_tecnica'}
 
+
+# Agregamos plugins para swagger
 plugins:
+  - serverless-dotenv-plugin
+  - serverless-auto-swagger
   - serverless-offline
+
 
 custom:
   serverless-offline:
     httpPort: 3000
+  autoswagger:
+    basePath: /dev
+    useStage: true
+    title: Prueba Tecnica - Ticket API
+    apiKeyHeaders:
+      - Authorization
+
 
 functions:
   ticketHandler:
@@ -29,14 +43,20 @@ functions:
           path: /tickets
           method: post
           cors: true
+          summary: Crea un nuevo ticket
+          description: Valida title (requerido) y priority (low|medium|high)
       - http:
           path: /tickets
           method: get
           cors: true
+          summary: Lista todos los tickets con su agente asignado
       - http:
           path: /tickets/{id}/assign
           method: patch
           cors: true
+          summary: Reasigna un ticket a otro agente
+          description: Verifica el agente contra el directorio externo simulado antes de reasignar
+
 
   agentHandler:
     handler: src/handlers/agentHandler.handler
@@ -45,3 +65,4 @@ functions:
           path: /agents
           method: get
           cors: true
+          summary: Lista todos los agentes activos

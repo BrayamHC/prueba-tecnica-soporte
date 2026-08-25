@@ -1,0 +1,14 @@
+# CloudWatch Logs Insights query para correlacionar logs por requestId
+# Usar en CloudWatch Console > Logs Insights > seleccionar el log group de Lambda
+
+fields @timestamp, @message, @requestId
+| filter @requestId == "INSERT_REQUEST_ID_AQUI"
+| sort @timestamp asc
+| limit 100
+
+# Explicación:
+# - @requestId es el ID único que AWS Lambda asigna a cada invocación
+# - Logger.config(event, context) ya lo captura en cada handler (ver Logger.js)
+# - Este query devuelve todos los logs de una misma invocación, útil para
+#   rastrear un ticket que pasó por ticketHandler -> TicketService -> AssignmentService -> AgentDirectoryClient
+# - En producción, se puede buscar por ticket_id también si se incluye en el log (como hacemos en enqueueTicketCreated)

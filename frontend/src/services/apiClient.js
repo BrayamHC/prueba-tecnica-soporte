@@ -9,6 +9,17 @@ const apiClient = axios.create({
   timeout: 8000
 });
 
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = process.env.VUE_APP_AUTH_TOKEN;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -18,5 +29,6 @@ apiClient.interceptors.response.use(
     return Promise.reject({ message, original: error });
   }
 );
+
 
 export default apiClient;

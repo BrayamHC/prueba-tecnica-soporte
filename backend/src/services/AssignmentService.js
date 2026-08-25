@@ -27,7 +27,26 @@ const AppError = require('../exceptions/AppError');
  * @param {number} agentId
  */
 const reassignTicket = async (ticketId, agentId) => {
-    throw new Error('TODO: implement reassignTicket');
+    const exists = await TicketRepository.ticketExists(ticketId);
+
+    if (!exists) {
+        throw AppError.notFound('ticket does not exist');
+    }
+
+    let agentExists;
+
+    try {
+        agentExists = await AgentDirectoryClient.verifyAgentExists(agentId);
+    } catch (err) {
+        await MetricsClient.increment('AgentDirectoryFailures', { ticketId });
+        throw err;
+    }
+
+    if (!agentExists) {
+        throw AppError.badRequest('agent does not exist');
+    }
+
+    return withTransaction((runner) => TicketRepository.reassignTicketTx(runner, ticketId, agentId));
 };
 
 module.exports = { reassignTicket };

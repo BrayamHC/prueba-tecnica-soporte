@@ -1,7 +1,7 @@
 const AgentService = require('../services/AgentService');
 const ResponseManager = require('../utils/ResponseManager');
 const Logger = require('../config/Logger');
-
+const { validateAuth } = require('../middleware/AuthMiddleware');
 /**
  * Resolved example handler — use this as the reference for how to wire a
  * handler to a service and respond via ResponseManager. Candidates should
@@ -10,6 +10,12 @@ const Logger = require('../config/Logger');
 const handler = async (event, context) => {
     Logger.config(event, context);
     context.callbackWaitsForEmptyEventLoop = false;
+
+    try {
+        validateAuth(event);
+    } catch (err) {
+        return ResponseManager.failure(err);
+    }
 
     Logger.info('agent_handler_invoked', { path: event.path, method: event.httpMethod });
 

@@ -1,5 +1,6 @@
 /* eslint-env node */
 const path = require('path');
+const env = require('dotenv').config().parsed || {};
 
 module.exports = function (ctx) {
   return {
@@ -12,7 +13,8 @@ module.exports = function (ctx) {
     build: {
       vueRouterMode: 'hash',
       env: {
-        VUE_APP_API_BASE_URL: process.env.VUE_APP_API_BASE_URL || 'http://localhost:3000/dev'
+        VUE_APP_API_BASE_URL: env.VUE_APP_API_BASE_URL,
+        VUE_APP_AUTH_TOKEN: env.VUE_APP_AUTH_TOKEN
       }
     },
 
@@ -21,13 +23,19 @@ module.exports = function (ctx) {
       port: 8080
     },
 
-    framework: {
-      iconSet: 'material-icons',
-      config: {},
-      components: [],
-      directives: [],
-      plugins: ['Notify']
-    },
+framework: {
+  iconSet: 'material-icons',
+  config: {},
+  components: [
+    'QTable', 'QTd', 'QTh', 'QTr',
+    'QInput', 'QSelect', 'QBtn', 'QForm',
+    'QPage', 'QPageContainer', 'QLayout',
+    'QHeader', 'QToolbar', 'QToolbarTitle',
+    'QList', 'QItem', 'QItemSection', 'QItemLabel'
+  ],
+  directives: [],
+  plugins: ['Notify']
+},
 
     animations: [],
 

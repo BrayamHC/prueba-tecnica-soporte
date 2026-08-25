@@ -13,7 +13,21 @@ const Logger = require('../config/Logger');
  * @param {{ ticket_id: number, title: string, priority: string }} ticket
  */
 const enqueueTicketCreated = async (ticket) => {
-    throw new Error('TODO: implement enqueueTicketCreated');
+  const payload = {
+    ticket_id: ticket.ticket_id,
+    title: ticket.title,
+    priority: ticket.priority,
+    event: 'ticket.created',
+    timestamp: new Date().toISOString()
+  };
+
+  await QueueClient.enqueue('ticket-created-queue', payload);
+
+  Logger.info('ticket_created_enqueued', {
+    ticket_id: ticket.ticket_id,
+    priority: ticket.priority,
+    queue: 'ticket-created-queue'
+  });
 };
 
 module.exports = { enqueueTicketCreated };

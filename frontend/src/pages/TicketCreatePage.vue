@@ -9,6 +9,10 @@
         label="Titulo"
         outlined
         class="q-mb-md"
+        :rules="[
+          (val) => !!val || 'El titulo es requerido',
+          (val) => (val && val.length >= 5) || 'Minimo 5 caracteres'
+        ]"
       />
 
       <!-- TODO: description, required. -->
@@ -18,6 +22,7 @@
         type="textarea"
         outlined
         class="q-mb-md"
+        :rules="[(val) => !!val || 'La descripcion es requerida']"
       />
 
       <!-- TODO: priority select (low/medium/high), required. -->
@@ -29,10 +34,12 @@
         emit-value
         map-options
         class="q-mb-md"
+        :rules="[(val) => !!val || 'La prioridad es requerida']"
       />
 
+
       <!-- TODO: agentId select, populated from GET /agents (see created()). -->
-      <q-select
+     <q-select
         v-model="form.agentId"
         :options="agents"
         option-label="full_name"
@@ -42,18 +49,26 @@
         emit-value
         map-options
         class="q-mb-md"
+        :rules="[(val) => !!val || 'Selecciona un agente']"
       />
+
 
       <!-- TODO: loading state + disable while submitting, to prevent
            double-submit. -->
-      <q-btn type="submit" color="primary" label="Crear ticket" :loading="submitting" />
+      <q-btn
+        type="submit"
+        color="primary"
+        label="Crear ticket"
+        :loading="submitting"
+        :disable="submitting"
+      />
     </q-form>
   </q-page>
 </template>
 
 <script>
 import { getAgents } from '../services/agentService';
-// import { createTicket } from '../services/ticketService';
+import { createTicket } from '../services/ticketService';
 
 export default {
   name: 'TicketCreatePage',
@@ -79,14 +94,20 @@ export default {
   },
   methods: {
     async onSubmit() {
-      // TODO (enunciado 2.1):
-      //   - validate the form (this.$refs.form.validate())
-      //   - set this.submitting = true
-      //   - call createTicket(this.form)
-      //   - show a success Notify and reset the form, or an error Notify
-      //     with the message from the failed request
-      //   - always set this.submitting = false in a finally block
-      throw new Error('TODO: implement onSubmit');
+      const isValid = await this.$refs.form.validate();
+      if (!isValid) return;
+
+      this.submitting = true;
+      try {
+        await createTicket(this.form);
+        this.$q.notify({ type: 'positive', message: 'Ticket creado correctamente' });
+        this.form = { title: '', description: '', priority: 'medium', agentId: null };
+        this.$refs.form.resetValidation();
+      } catch (err) {
+        this.$q.notify({ type: 'negative', message: err.message || 'No se pudo crear el ticket' });
+      } finally {
+        this.submitting = false;
+      }
     }
   }
 };

@@ -1,22 +1,40 @@
 <template>
   <div>
-    <!-- TODO (enunciado 2.2): wire :rows="rows" :loading="loading", and
-         render distinct states for loading / empty / error using the
-         `error` prop below (QTable's own loading slot covers loading). -->
-    <q-table
-      :columns="columns"
-      row-key="ticket_id"
-      :rows="[]"
-    >
-      <template #body-cell-priority="props">
-        <q-td :props="props">
-          <priority-badge :priority="props.row.priority" />
-        </q-td>
-      </template>
-    </q-table>
+    <q-list v-if="rows.length > 0" bordered class="q-mt-md">
+      <q-item class="bg-grey-2 q-py-sm">
+        <q-item-section style="width: 60px" class="text-weight-bold">ID</q-item-section>
+        <q-item-section class="text-weight-bold">Titulo</q-item-section>
+        <q-item-section style="width: 100px" class="text-weight-bold">Prioridad</q-item-section>
+        <q-item-section style="width: 100px" class="text-weight-bold">Estado</q-item-section>
+        <q-item-section style="width: 150px" class="text-weight-bold">Agente</q-item-section>
+        <q-item-section side style="width: 120px" class="text-weight-bold">Creado</q-item-section>
+        <q-item-section side style="width: 100px" class="text-weight-bold">Acciones</q-item-section>
+      </q-item>
 
-    <!-- TODO: empty state (v-if rows.length === 0 && !loading && !error) -->
-    <!-- TODO: error state (v-if error) -->
+      <q-item v-for="ticket in rows" :key="ticket.ticket_id" class="q-py-xs">
+        <q-item-section style="width: 60px">{{ ticket.ticket_id }}</q-item-section>
+        <q-item-section>{{ ticket.title }}</q-item-section>
+        <q-item-section style="width: 100px">
+          <priority-badge :priority="ticket.priority" />
+        </q-item-section>
+        <q-item-section style="width: 100px">{{ ticket.status }}</q-item-section>
+        <q-item-section style="width: 150px">{{ ticket.agent_name || '-' }}</q-item-section>
+        <q-item-section side style="width: 120px" class="text-caption">
+          {{ new Date(ticket.created_at).toLocaleDateString() }}
+        </q-item-section>
+        <q-item-section side style="width: 100px">
+          <q-btn flat dense color="primary" label="Reasignar" @click="$emit('reassign', ticket.ticket_id)" />
+        </q-item-section>
+      </q-item>
+    </q-list>
+
+    <div v-if="rows.length === 0 && !loading && !error" class="q-pa-md text-center text-grey">
+      No hay tickets registrados.
+    </div>
+
+    <div v-if="error" class="q-pa-md text-center text-negative">
+      {{ error }}
+    </div>
   </div>
 </template>
 
@@ -27,30 +45,9 @@ export default {
   name: 'TicketTable',
   components: { PriorityBadge },
   props: {
-    rows: {
-      type: Array,
-      default: () => []
-    },
-    loading: {
-      type: Boolean,
-      default: false
-    },
-    error: {
-      type: String,
-      default: null
-    }
-  },
-  data() {
-    return {
-      columns: [
-        { name: 'ticket_id', label: 'ID', field: 'ticket_id', align: 'left' },
-        { name: 'title', label: 'Titulo', field: 'title', align: 'left' },
-        { name: 'priority', label: 'Prioridad', field: 'priority', align: 'left' },
-        { name: 'status', label: 'Estado', field: 'status', align: 'left' },
-        { name: 'agent', label: 'Agente', field: (row) => (row.agent ? row.agent.full_name : '-'), align: 'left' },
-        { name: 'created_at', label: 'Creado', field: 'created_at', align: 'left' }
-      ]
-    };
+    rows: { type: Array, default: () => [] },
+    loading: { type: Boolean, default: false },
+    error: { type: String, default: null }
   }
 };
 </script>
