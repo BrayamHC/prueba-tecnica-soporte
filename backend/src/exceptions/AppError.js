@@ -16,6 +16,11 @@ class AppError extends Error {
     static serviceUnavailable(message) {
         return new AppError(503, message);
     }
+
+    static unauthorized(message) {
+        return new AppError(401, message);
+    }
+
 }
 
 module.exports = AppError;
